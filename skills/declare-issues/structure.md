@@ -1,6 +1,6 @@
 # 4D issue structure (playground mapping)
 
-Source of truth: private repo [`4d/4d`](https://github.com/4d/4d). Playground issues are declared on **`Tmp-Feature-Factory/core`** (Helix product tracker, same role as `4d/4d`). Code still lands in `core` / `tests` / `docs`.
+Source of truth: private repo [`4d/4d`](https://github.com/4d/4d). Playground issues are declared on the catalog issue tracker, currently **`Tmp-Feature-Factory/core`** (same role as `4d/4d`). Code lands in the independent `core` / `tests` / `docs` GitHub repos; local checkout paths and folder names are not fixed.
 
 ## Hierarchy
 

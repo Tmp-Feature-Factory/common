@@ -11,7 +11,7 @@ description: >-
 
 Playground issues follow [`4d/4d`](https://github.com/4d/4d). Read [structure.md](structure.md) before creating anything.
 
-Default repo: `Tmp-Feature-Factory/core`. Override with `--repo` when the user names another Tmp-Feature-Factory repo.
+Default GitHub repo: the catalog project marked `issueTracker` (currently `Tmp-Feature-Factory/core`). Override with `--repo OWNER/REPO`. Local checkout folder names do not matter.
 
 ## Sub-skills
 
@@ -42,7 +42,7 @@ Needs `gh` auth with `repo`. Org issue types `User story` and `Test case` need `
   --kind feature|epic|requirement|test-case|bug|implementation \
   --title "…" \
   --body-file /tmp/issue.md \
-  [--repo Tmp-Feature-Factory/core] \
+  [--repo OWNER/REPO] \
   [--parent 12] \
   [--ai]
 ```

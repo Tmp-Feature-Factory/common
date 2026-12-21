@@ -4,9 +4,8 @@ set -euo pipefail
 
 SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CATALOG_ROOT="$(cd "$SKILL_ROOT/../.." && pwd)"
-PLAYGROUND_ROOT="$(cd "$CATALOG_ROOT/.." && pwd)"
+RESOLVE="$CATALOG_ROOT/skills/playground-setup/scripts/resolve_checkouts.py"
 ORG="${FF_ISSUE_ORG:-Tmp-Feature-Factory}"
-REPOS_CSV="${FF_ISSUE_REPOS:-core,tests,docs}"
 
 die() {
   echo "error: $*" >&2
@@ -18,6 +17,7 @@ need_cmd() {
 }
 
 need_cmd gh
+need_cmd python3
 
 gh auth status >/dev/null 2>&1 || die "gh is not authenticated"
 
@@ -25,6 +25,8 @@ ensure_label() {
   local repo="$1" name="$2" color="$3" desc="$4"
   gh label create "$name" -R "$ORG/$repo" --color "$color" --description "$desc" --force >/dev/null
 }
+
+REPOS_CSV="${FF_ISSUE_REPOS:-$(python3 "$RESOLVE" --repos)}"
 
 echo "==> org: $ORG"
 echo "==> labels on: $REPOS_CSV"
@@ -88,15 +90,20 @@ copy_templates() {
 
 echo "==> GitHub issue templates"
 if [[ "${FF_WRITE_TEMPLATES:-0}" == "1" ]]; then
-  for repo in "${repos[@]}"; do
-    local_checkout="$PLAYGROUND_ROOT/$repo"
-    if [[ -d "$local_checkout/.git" ]]; then
-      copy_templates "$local_checkout/.github/ISSUE_TEMPLATE"
-      echo "    copied templates into $local_checkout/.github/ISSUE_TEMPLATE (uncommitted)"
+  resolved_json="$(python3 "$RESOLVE" --allow-missing)"
+  python3 -c 'import json,sys
+resolved=json.loads(sys.argv[1])
+for id, path in resolved.items():
+    print("%s\t%s" % (id, path or ""))
+' "$resolved_json" > /tmp/ff-issue-checkouts.tsv
+  while IFS=$'\t' read -r id path; do
+    if [[ -n "$path" ]]; then
+      copy_templates "$path/.github/ISSUE_TEMPLATE"
+      echo "    copied templates into $path/.github/ISSUE_TEMPLATE (uncommitted)"
     else
-      echo "    no local checkout for $repo; templates stay in the skill"
+      echo "    no local checkout for $id; templates stay in the skill"
     fi
-  done
+  done < /tmp/ff-issue-checkouts.tsv
 else
   echo "    kept in skills/declare-issues/github-templates (set FF_WRITE_TEMPLATES=1 to copy into local checkouts)"
 fi

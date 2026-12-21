@@ -21,4 +21,4 @@ Cursor discovers the same skill via `.cursor/skills` → `skills`.
 
 ## Playground
 
-`ff-playground/` is a local folder. `core/`, `tests/`, and `docs/` are sibling git checkouts, not part of this repo.
+Playground projects are independent git checkouts. Local folder names and locations are not fixed. Resolve them with `skills/playground-setup/scripts/resolve_checkouts.py` using the remotes in `catalog.json`.

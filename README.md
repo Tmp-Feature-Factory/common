@@ -2,7 +2,7 @@
 
 Shared agent catalog for Feature Factory: **skills**, **rules**, **instructions**, and **prompts**.
 
-This repo is meant to sit inside a local `ff-playground/` folder next to the Helix fixture checkouts (`core/`, `tests/`, `docs/`). The playground folder itself is not a git repo.
+This repo is an independent git checkout. Playground project repos (`core`, `tests`, `docs`) are also independent: they can live anywhere and use any local folder name. Resolve them by git remote, not by sibling path.
 
 | Kind | Path | Purpose |
 |------|------|---------|
@@ -15,17 +15,18 @@ Machine-readable index: [`catalog.json`](catalog.json).
 
 ## Playground setup
 
-From `ff-playground/common`:
+From this catalog checkout:
 
 ```bash
+python3 ./skills/playground-setup/scripts/resolve_checkouts.py
 ./skills/playground-setup/scripts/setup.sh
 ```
 
-The skill clones missing sibling projects and installs their requirements.
+The skill finds existing checkouts by `origin` and installs their requirements. Clone a missing checkout only when `FF_CLONE_DIR` is set.
 
 ## Issues
 
-Product issues live on [`Tmp-Feature-Factory/core`](https://github.com/Tmp-Feature-Factory/core) and follow the [`4d/4d`](https://github.com/4d/4d) tree: epic → feature / user story → requirement → test case, plus bugs and implementation steps.
+Product issues live on the catalog issue tracker ([`Tmp-Feature-Factory/core`](https://github.com/Tmp-Feature-Factory/core)) and follow the [`4d/4d`](https://github.com/4d/4d) tree: epic → feature / user story → requirement → test case, plus bugs and implementation steps.
 
 ```bash
 ./skills/declare-issues/scripts/ensure-schema.sh

@@ -3,7 +3,7 @@ name: declare-feature
 description: >-
   Declares a 4d/4d-style feature or user story issue in the Tmp-Feature-Factory
   org. Use when filing a feature, user story, or Feature Factory feature on
-  Tmp-Feature-Factory/core.
+  the catalog issue tracker.
 ---
 
 # Declare feature / user story

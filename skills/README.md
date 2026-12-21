@@ -6,7 +6,7 @@ Declared skills are listed in [`../catalog.json`](../catalog.json).
 
 | Skill | When |
 |-------|------|
-| [playground-setup](playground-setup/SKILL.md) | Clone `core` / `tests` / `docs` into the playground folder and install requirements |
+| [playground-setup](playground-setup/SKILL.md) | Find independent playground checkouts by git remote and install requirements |
 | [declare-issues](declare-issues/SKILL.md) | Declare 4d/4d-structured issues on `Tmp-Feature-Factory` |
 | [declare-epic](declare-epic/SKILL.md) | Epic |
 | [declare-feature](declare-feature/SKILL.md) | Feature / user story |

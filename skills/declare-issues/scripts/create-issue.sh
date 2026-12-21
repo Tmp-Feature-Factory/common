@@ -3,8 +3,9 @@
 set -euo pipefail
 
 SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CATALOG_ROOT="$(cd "$SKILL_ROOT/../.." && pwd)"
 ORG="${FF_ISSUE_ORG:-Tmp-Feature-Factory}"
-DEFAULT_REPO="${FF_ISSUE_REPO:-$ORG/core}"
+DEFAULT_REPO="${FF_ISSUE_REPO:-$(python3 "$CATALOG_ROOT/skills/playground-setup/scripts/resolve_checkouts.py" --issue-repo)}"
 
 die() {
   echo "error: $*" >&2
@@ -18,7 +19,7 @@ Usage:
                   [--repo OWNER/REPO] [--parent N] [--ai] [--classic] [--dry-run]
 
 Kinds: epic | feature | requirement | test-case | bug | implementation
-Default repo: Tmp-Feature-Factory/core
+Default repo: the catalog issue tracker (currently Tmp-Feature-Factory/core)
 EOF
 }
 

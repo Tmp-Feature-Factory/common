@@ -1,45 +1,51 @@
 ---
 name: playground-setup
 description: >-
-  Clone Feature Factory playground fixture projects (Helix core, tests, docs)
-  into the local ff-playground folder and install their requirements. Use when
-  setting up the playground, cloning core/tests/docs, installing Helix/CMake/npm
-  dependencies, or when the user asks to bootstrap or repair a playground
+  Finds independent Feature Factory playground checkouts by git remote, wherever
+  they live and whatever the local folder is named, then installs their
+  requirements. Use when setting up the playground, locating Helix core/tests/docs
+  checkouts, installing CMake/npm dependencies, or repairing a playground
   checkout.
 ---
 
 # Playground setup
 
-`ff-playground/` is a **folder**, not a git repo. It holds sibling checkouts:
-
-| Folder | Repo |
-|--------|------|
-| `core/` | [Tmp-Feature-Factory/core](https://github.com/Tmp-Feature-Factory/core) |
-| `tests/` | [Tmp-Feature-Factory/tests](https://github.com/Tmp-Feature-Factory/tests) |
-| `docs/` | [Tmp-Feature-Factory/docs](https://github.com/Tmp-Feature-Factory/docs) |
-| `common/` | this catalog ([Tmp-Feature-Factory/common](https://github.com/Tmp-Feature-Factory/common)) |
+Playground projects are **independent git repos**. A checkout can live anywhere and use any local folder name. Identify it by `origin`, not by path.
 
 Projects are declared in [`catalog.json`](../../catalog.json).
+
+| Id | GitHub repo |
+|----|-------------|
+| `core` | [Tmp-Feature-Factory/core](https://github.com/Tmp-Feature-Factory/core) |
+| `tests` | [Tmp-Feature-Factory/tests](https://github.com/Tmp-Feature-Factory/tests) |
+| `docs` | [Tmp-Feature-Factory/docs](https://github.com/Tmp-Feature-Factory/docs) |
+
+This catalog is [Tmp-Feature-Factory/common](https://github.com/Tmp-Feature-Factory/common). It does not have to sit beside the project checkouts.
 
 ## When to use
 
 - First playground setup
-- Missing `core/`, `tests/`, or `docs/`
+- Locating existing core / tests / docs checkouts
 - Fresh machine: CMake deps, `node_modules`
 - User asks to clone playground projects or install playground requirements
 
-## Clone this catalog (if needed)
+## Resolve checkouts
 
 ```bash
-mkdir -p ff-playground
-git clone git@github.com:Tmp-Feature-Factory/common.git ff-playground/common
-# HTTPS fallback:
-# git clone https://github.com/Tmp-Feature-Factory/common.git ff-playground/common
+python3 ./skills/playground-setup/scripts/resolve_checkouts.py
 ```
+
+Search order:
+
+1. `FF_CHECKOUT_CORE` / `FF_CORE_PATH` (same pattern for `TESTS` and `DOCS`)
+2. Current directory, this catalog checkout, and one-level children of those dirs and of the catalog parent
+3. `FF_SEARCH_ROOTS` and `FF_CLONE_DIR`
+
+A match is a git repo whose `origin` is the catalog remote.
 
 ## Run
 
-From `ff-playground/common` (or any checkout of this repo whose parent is the playground folder):
+From this catalog checkout:
 
 ```bash
 ./skills/playground-setup/scripts/setup.sh
@@ -47,22 +53,24 @@ From `ff-playground/common` (or any checkout of this repo whose parent is the pl
 
 The script:
 
-1. Checks tools: `git`, CMake 3.16+, C++17 compiler, Node.js 20+, npm
-2. Treats the parent of this repo as the playground folder
-3. Clones any missing sibling (`core`, `tests`, `docs`) over SSH, falling back to HTTPS
+1. Checks tools: `git`, CMake 3.16+, C++17 compiler, Node.js 20+, npm, Python 3
+2. Resolves each project checkout by remote
+3. If a checkout is missing, clones it only when `FF_CLONE_DIR` is set
 4. Leaves existing git checkouts in place (no pull, no reset)
-5. Configures `core` with CMake so FetchContent can download GLFW, ImGui, and Catch2
-6. Runs `npm install` in `tests` and `docs`
+5. Configures the core checkout with CMake so FetchContent can download GLFW, ImGui, and Catch2
+6. Runs `npm install` in the tests and docs checkouts
 
 ## After setup
 
-- Core build: `cmake --build ../core/build -j` from `common/`
-- Tests: `npm test` in `../tests`
-- Docs: `npm run dev` in `../docs`
+Use the resolved paths from `resolve_checkouts.py`:
+
+- Core build: `cmake --build <core-checkout>/build -j`
+- Tests: `npm test --prefix <tests-checkout>`
+- Docs: `npm run dev --prefix <docs-checkout>`
 
 ## Failures
 
 - Missing tool → install it, then re-run
 - Clone auth failure → `gh auth login` or SSH keys for GitHub
-- Existing sibling folder that is not a git repo → stop and ask; do not delete it
-- Do not turn `ff-playground/` into a git repo
+- Missing checkout and no `FF_CLONE_DIR` → set the checkout path or clone dir; do not assume folder names
+- Existing folder that is not the expected remote → stop and ask; do not delete it

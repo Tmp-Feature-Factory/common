@@ -2,7 +2,7 @@
 name: declare-epic
 description: >-
   Declares a 4d/4d-style epic issue in the Tmp-Feature-Factory org. Use when
-  filing an epic, initiative, or multi-feature parent on Tmp-Feature-Factory/core.
+  filing an epic, initiative, or multi-feature parent on the catalog issue tracker.
 ---
 
 # Declare epic

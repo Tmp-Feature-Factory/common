@@ -8,15 +8,15 @@
   "github": "https://github.com/Tmp-Feature-Factory/common",
   "description": "Feature Factory common skills, rules, instructions, and prompts.",
   "playground": {
-    "layout": "ff-playground is a local folder, not a git repo. Project checkouts sit beside this catalog.",
+    "layout": "Each project is an independent git checkout. Local folder name and location are not fixed; resolve checkouts by git remote.",
     "projects": [
       {
         "id": "core",
-        "path": "core",
         "repo": "Tmp-Feature-Factory/core",
         "ssh": "git@github.com:Tmp-Feature-Factory/core.git",
         "https": "https://github.com/Tmp-Feature-Factory/core.git",
         "role": "Helix native desktop app (macOS / Windows / Linux)",
+        "issueTracker": true,
         "requirements": {
           "tools": ["git", "cmake", "cxx"],
           "install": "cmake-configure"
@@ -24,7 +24,6 @@
       },
       {
         "id": "tests",
-        "path": "tests",
         "repo": "Tmp-Feature-Factory/tests",
         "ssh": "git@github.com:Tmp-Feature-Factory/tests.git",
         "https": "https://github.com/Tmp-Feature-Factory/tests.git",
@@ -36,7 +35,6 @@
       },
       {
         "id": "docs",
-        "path": "docs",
         "repo": "Tmp-Feature-Factory/docs",
         "ssh": "git@github.com:Tmp-Feature-Factory/docs.git",
         "https": "https://github.com/Tmp-Feature-Factory/docs.git",
@@ -52,7 +50,7 @@
     {
       "id": "playground-setup",
       "path": "skills/playground-setup/SKILL.md",
-      "summary": "Clone playground projects and install their requirements"
+      "summary": "Find independent playground checkouts and install their requirements"
     },
     {
       "id": "declare-issues",

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Clone playground fixture projects next to this catalog and install requirements.
+# Find independent playground checkouts by git remote and install requirements.
 set -euo pipefail
 
 CATALOG_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-PLAYGROUND_ROOT="$(cd "$CATALOG_ROOT/.." && pwd)"
+RESOLVE="$CATALOG_ROOT/skills/playground-setup/scripts/resolve_checkouts.py"
 
 die() {
   echo "error: $*" >&2
@@ -14,10 +14,8 @@ need_cmd() {
   command -v "$1" >/dev/null 2>&1 || die "missing required tool: $1"
 }
 
-echo "==> catalog:    $CATALOG_ROOT"
-echo "==> playground: $PLAYGROUND_ROOT"
-
 need_cmd git
+need_cmd python3
 need_cmd cmake
 need_cmd node
 need_cmd npm
@@ -42,6 +40,8 @@ else
   die "missing C++ compiler (c++, clang++, or g++)"
 fi
 
+echo "==> catalog: $CATALOG_ROOT"
+
 clone_url() {
   local ssh="$1"
   local https="$2"
@@ -52,45 +52,79 @@ clone_url() {
   fi
 }
 
-clone_project() {
-  local id="$1"
-  local path="$2"
-  local ssh="$3"
-  local https="$4"
-  local dest="$PLAYGROUND_ROOT/$path"
-
-  if [[ -d "$dest/.git" ]]; then
-    echo "==> $id: already cloned at $path/"
-    return
-  fi
+clone_missing() {
+  local id="$1" repo="$2" ssh="$3" https="$4"
+  local clone_dir="${FF_CLONE_DIR:-}"
+  [[ -n "$clone_dir" ]] || die "$id: no checkout of $repo found. Set FF_CHECKOUT_$(echo "$id" | tr '[:lower:]-' '[:upper:]_')=/path/to/checkout or FF_CLONE_DIR=/path/to/clone/into"
+  mkdir -p "$clone_dir"
+  local dest="$clone_dir/${repo##*/}"
   if [[ -e "$dest" ]]; then
-    die "$path exists and is not a git checkout — move it aside, then re-run"
+    die "$dest exists and is not a checkout of $repo — pick another FF_CLONE_DIR or FF_CHECKOUT_* path"
   fi
-
   local url
   url="$(clone_url "$ssh" "$https")"
-  echo "==> $id: cloning $url -> $PLAYGROUND_ROOT/$path"
+  echo "==> $id: cloning $url -> $dest"
   git clone "$url" "$dest"
 }
 
-# Keep this list in lockstep with catalog.json playground.projects.
-clone_project core core git@github.com:Tmp-Feature-Factory/core.git https://github.com/Tmp-Feature-Factory/core.git
-clone_project tests tests git@github.com:Tmp-Feature-Factory/tests.git https://github.com/Tmp-Feature-Factory/tests.git
-clone_project docs docs git@github.com:Tmp-Feature-Factory/docs.git https://github.com/Tmp-Feature-Factory/docs.git
+resolved_json="$(python3 "$RESOLVE" --allow-missing)"
 
-echo "==> core: cmake configure (FetchContent deps)"
-cmake -S "$PLAYGROUND_ROOT/core" -B "$PLAYGROUND_ROOT/core/build" \
-  -DHELIX_BUILD_GUI=ON \
-  -DHELIX_BUILD_TESTS=ON \
-  -DCMAKE_BUILD_TYPE=Release
+python3 - "$CATALOG_ROOT/catalog.json" "$resolved_json" <<'PY' > /tmp/ff-playground-projects.tsv
+import json, sys
+catalog = json.load(open(sys.argv[1]))
+resolved = json.loads(sys.argv[2])
+for project in catalog["playground"]["projects"]:
+    path = resolved.get(project["id"]) or ""
+    print("\t".join([
+        project["id"],
+        project["repo"],
+        project["ssh"],
+        project["https"],
+        project["requirements"]["install"],
+        path,
+    ]))
+PY
 
-echo "==> tests: npm install"
-npm install --prefix "$PLAYGROUND_ROOT/tests"
+while IFS=$'\t' read -r id repo ssh https install path; do
+  if [[ -z "$path" ]]; then
+    clone_missing "$id" "$repo" "$ssh" "$https"
+  else
+    echo "==> $id: found $repo at $path"
+  fi
+done < /tmp/ff-playground-projects.tsv
 
-echo "==> docs: npm install"
-npm install --prefix "$PLAYGROUND_ROOT/docs"
+resolved_json="$(python3 "$RESOLVE")"
+
+python3 - "$CATALOG_ROOT/catalog.json" "$resolved_json" <<'PY' > /tmp/ff-playground-projects.tsv
+import json, sys
+catalog = json.load(open(sys.argv[1]))
+resolved = json.loads(sys.argv[2])
+for project in catalog["playground"]["projects"]:
+    print("\t".join([
+        project["id"],
+        project["requirements"]["install"],
+        resolved[project["id"]],
+    ]))
+PY
+
+while IFS=$'\t' read -r id install path; do
+  case "$install" in
+    cmake-configure)
+      echo "==> $id: cmake configure (FetchContent deps)"
+      cmake -S "$path" -B "$path/build" \
+        -DHELIX_BUILD_GUI=ON \
+        -DHELIX_BUILD_TESTS=ON \
+        -DCMAKE_BUILD_TYPE=Release
+      echo "    build: cmake --build $path/build -j"
+      ;;
+    npm)
+      echo "==> $id: npm install"
+      npm install --prefix "$path"
+      ;;
+    *)
+      die "$id: unknown install kind $install"
+      ;;
+  esac
+done < /tmp/ff-playground-projects.tsv
 
 echo "==> playground setup complete"
-echo "    core build:  cmake --build $PLAYGROUND_ROOT/core/build -j"
-echo "    tests:       npm test --prefix $PLAYGROUND_ROOT/tests"
-echo "    docs:        npm run dev --prefix $PLAYGROUND_ROOT/docs"
