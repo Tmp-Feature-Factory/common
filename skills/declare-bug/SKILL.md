@@ -29,3 +29,5 @@ Fill [templates/bug.md](../declare-issues/templates/bug.md): Description, Steps 
   --body-file /tmp/bug.md \
   [--parent TEST_CASE]
 ```
+
+The helper adds the bug to the parent feature GitHub Project when a parent is set.

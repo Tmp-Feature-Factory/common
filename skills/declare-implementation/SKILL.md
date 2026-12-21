@@ -32,3 +32,5 @@ Fill [templates/implementation.md](../declare-issues/templates/implementation.md
   --parent FEATURE \
   [--ai]
 ```
+
+The helper adds the step to the parent feature GitHub Project.

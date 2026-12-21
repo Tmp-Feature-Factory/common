@@ -15,6 +15,8 @@ epic                         label: epic
 
 Native GitHub **sub-issues** (`gh issue create --parent N`) carry the parent link. Epics in `4d/4d` list child features in the body table; they are not always native sub-issues.
 
+The [`4d` org](https://github.com/4d) also organises work as GitHub Projects: a shared **Features Roadmap** board, plus **one project per feature** titled like `F-1192 License the MCP server…`. The feature issue and related bugs sit on that feature project. Playground declare-issues does the same with a per-feature project and the shared **Playground features** board.
+
 ## Kinds
 
 | Kind | Labels | Issue type | Parent | Title |

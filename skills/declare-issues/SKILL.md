@@ -49,6 +49,12 @@ Needs `gh` auth with `repo`. Org issue types `User story` and `Test case` need `
 
 The helper sets labels, type, and native parent. Do not invent a second label scheme.
 
+Like the [`4d` org](https://github.com/4d), each feature also gets its own GitHub Project titled `{issue} {title}` (Feature Factory uses `{key} {title}`). The helper reuses a project that already holds the feature issue, otherwise creates one, adds the feature issue, and files the feature on the shared **Playground features** board (`FF_ISSUE_PROJECT`, default org project `1`). Child issues (requirements, test cases, bugs, implementation) are added to the feature project. Retry with:
+
+```bash
+./skills/declare-issues/scripts/sync-project.sh --issue FEATURE [--add CHILD]
+```
+
 ## Rules
 
 - Parent links use GitHub sub-issues (`--parent`), not only a markdown mention

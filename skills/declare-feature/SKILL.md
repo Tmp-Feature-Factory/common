@@ -31,4 +31,5 @@ Default body is the Feature Factory lifecycle shape. Use `--classic` and [templa
 
 `--parent` is optional. Prefer listing the feature on the epic body; use `--parent` only when the user wants a native sub-issue.
 
-4. Add requirements with [declare-requirement](../declare-requirement/SKILL.md) as sub-issues of this feature.
+4. The helper also creates the feature GitHub Project and adds the issue to **Playground features**.
+5. Add requirements with [declare-requirement](../declare-requirement/SKILL.md) as sub-issues of this feature.

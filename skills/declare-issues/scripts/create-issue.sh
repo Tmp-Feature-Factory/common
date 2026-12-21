@@ -180,4 +180,10 @@ if [[ "$dry" -eq 1 ]]; then
   exit 0
 fi
 
-gh "${args[@]}"
+created_url="$(gh "${args[@]}")"
+echo "$created_url"
+created_number="${created_url##*/}"
+if [[ "$kind" == "feature" || -n "$parent" ]]; then
+  "$SKILL_ROOT/scripts/sync-project.sh" --issue "$created_number" --repo "$repo" \
+    || echo "warning: GitHub project sync failed" >&2
+fi
