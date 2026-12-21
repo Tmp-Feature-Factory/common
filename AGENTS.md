@@ -11,9 +11,11 @@ This repo declares the Feature Factory common catalog. Read [`catalog.json`](cat
 
 Keep `catalog.json` in sync when you add or remove a declared item.
 
-## First skill
+## Skills
 
 Clone playground projects and install requirements: [`skills/playground-setup/SKILL.md`](skills/playground-setup/SKILL.md).
+
+Declare GitHub issues with the 4d/4d structure: [`skills/declare-issues/SKILL.md`](skills/declare-issues/SKILL.md).
 
 Cursor discovers the same skill via `.cursor/skills` → `skills`.
 

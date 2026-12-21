@@ -53,6 +53,41 @@
       "id": "playground-setup",
       "path": "skills/playground-setup/SKILL.md",
       "summary": "Clone playground projects and install their requirements"
+    },
+    {
+      "id": "declare-issues",
+      "path": "skills/declare-issues/SKILL.md",
+      "summary": "Declare 4d/4d-structured GitHub issues on Tmp-Feature-Factory"
+    },
+    {
+      "id": "declare-epic",
+      "path": "skills/declare-epic/SKILL.md",
+      "summary": "Declare an epic issue"
+    },
+    {
+      "id": "declare-feature",
+      "path": "skills/declare-feature/SKILL.md",
+      "summary": "Declare a feature / user story issue"
+    },
+    {
+      "id": "declare-requirement",
+      "path": "skills/declare-requirement/SKILL.md",
+      "summary": "Declare a requirement sub-issue with acceptance criteria"
+    },
+    {
+      "id": "declare-test-case",
+      "path": "skills/declare-test-case/SKILL.md",
+      "summary": "Declare a test case sub-issue of a requirement"
+    },
+    {
+      "id": "declare-bug",
+      "path": "skills/declare-bug/SKILL.md",
+      "summary": "Declare a bug issue"
+    },
+    {
+      "id": "declare-implementation",
+      "path": "skills/declare-implementation/SKILL.md",
+      "summary": "Declare an implementation sub-issue of a feature"
     }
   ],
   "rules": [],

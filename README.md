@@ -22,3 +22,13 @@ From `ff-playground/common`:
 ```
 
 The skill clones missing sibling projects and installs their requirements.
+
+## Issues
+
+Product issues live on [`Tmp-Feature-Factory/core`](https://github.com/Tmp-Feature-Factory/core) and follow the [`4d/4d`](https://github.com/4d/4d) tree: epic → feature / user story → requirement → test case, plus bugs and implementation steps.
+
+```bash
+./skills/declare-issues/scripts/ensure-schema.sh
+```
+
+See [`skills/declare-issues/SKILL.md`](skills/declare-issues/SKILL.md).
